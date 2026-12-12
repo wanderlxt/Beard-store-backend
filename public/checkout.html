@@ -116,80 +116,62 @@
     </main>
 
     <script>
-    // 1. Read product from URL
     const urlParams = new URLSearchParams(window.location.search);
     const item = urlParams.get('item') || 'Original Beard Oil';
     const price = urlParams.get('price') || '250.00';
 
-    // Display on page
     document.getElementById('summary-item').textContent = item;
     document.getElementById('summary-price').textContent = 'R ' + price;
 
-    // 2. Handle Form Submit
     document.getElementById('checkout-form').addEventListener('submit', async function(e) {
         e.preventDefault(); 
         
         const btn = document.getElementById('submit-btn');
-        btn.textContent = 'Connecting to Stitch...';
+        btn.textContent = 'Connecting...';
         btn.disabled = true;
 
         const orderRef = 'VG-' + Math.floor(10000 + Math.random() * 90000);
         
-        const name = document.getElementById('customer-name').value;
-        const email = document.getElementById('customer-email').value;
-        const localPhone = document.getElementById('local-phone').value;
-        const phone = '+27 ' + localPhone;
-        const address = `${document.getElementById('street').value}, ${document.getElementById('suburb').value}, ${document.getElementById('city').value}, ${document.getElementById('postal-code').value}`;
-
         const orderDetails = {
             item: item,
-            price: price,
-            name: name,
-            email: email,
-            phone: phone,
-            address: address,
-            reference: orderRef
+            reference: orderRef,
+            name: document.getElementById('customer-name').value,
+            email: document.getElementById('customer-email').value
         };
 
         try {
+            // Force the exact URL to Vercel
             const response = await fetch('https://beard-store-backend.vercel.app/api/create-payment', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(orderDetails)
             });
 
-            // Get the raw text first to see if Vercel is returning HTML (like a 404 page)
+            // Read as text first to prevent JSON crash
             const rawText = await response.text();
-            let data;
 
             try {
-                data = JSON.parse(rawText);
-            } catch (parseError) {
-                // If it fails to parse JSON, show the exact raw text Vercel returned
-                alert(`Vercel returned a non-JSON response (Status: ${response.status}):\n\n${rawText.substring(0, 300)}`);
+                const data = JSON.parse(rawText);
+                if (data.url) {
+                    window.location.href = data.url;
+                } else {
+                    alert('Stitch Error:\n' + JSON.stringify(data, null, 2));
+                    btn.textContent = 'Proceed to Payment';
+                    btn.disabled = false;
+                }
+            } catch (e) {
+                // If Vercel throws an HTML 404, show it
+                alert(`Vercel returned an HTML error (Status ${response.status}):\n\n${rawText.substring(0, 200)}`);
                 btn.textContent = 'Proceed to Payment';
                 btn.disabled = false;
-                return;
             }
 
-            if (data.url) {
-                // Redirect to the REAL Stitch payment page
-                window.location.href = data.url;
-            } else {
-                // Show the EXACT error from the backend
-                alert('Error Details:\n\n' + (data.details || data.error || 'Unknown error'));
-                btn.textContent = 'Proceed to Payment';
-                btn.disabled = false;
-            }
         } catch (error) {
-            console.error('Fetch error:', error);
-            alert('Network Error: Failed to connect to the server. Check your internet connection.');
+            alert('Network Error: ' + error.message);
             btn.textContent = 'Proceed to Payment';
             btn.disabled = false;
         }
-    });
-                                          </script>
+    })
+    </script>
 </body>
                               </html>
