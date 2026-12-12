@@ -1,16 +1,14 @@
 // api/create-payment.js
 export default async function handler(req, res) {
-    // 1. ADD CORS HEADERS (Allows your phone/file:// to talk to Vercel)
+    // CORS Headers
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
-    // 2. HANDLE PRE-FLIGHT REQUEST (Browsers send this first)
     if (req.method === 'OPTIONS') {
         return res.status(200).end();
     }
 
-    // 3. ONLY ALLOW POST
     if (req.method !== 'POST') {
         return res.status(405).json({ error: 'Method not allowed' });
     }
@@ -26,12 +24,17 @@ export default async function handler(req, res) {
 
         const amountInCents = productPrices[item];
         if (!amountInCents) {
-            return res.status(400).json({ error: 'Invalid product selected' });
+            throw new Error(`Invalid product selected: ${item}`);
         }
 
         // Get Stitch Access Token
         const clientId = process.env.STITCH_CLIENT_ID;
         const clientSecret = process.env.STITCH_CLIENT_SECRET;
+        
+        if (!clientId || !clientSecret) {
+            throw new Error("Stitch API keys are missing in Vercel Environment Variables");
+        }
+
         const authString = Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
         
         const tokenResponse = await fetch('https://api.stitch.money/v1/oauth/token', {
@@ -45,8 +48,7 @@ export default async function handler(req, res) {
 
         const tokenData = await tokenResponse.json();
         if (!tokenResponse.ok) {
-            console.error('Stitch Token Error:', tokenData);
-            throw new Error('Failed to get Stitch token');
+            throw new Error(`Stitch Token Error: ${JSON.stringify(tokenData)}`);
         }
         const accessToken = tokenData.access_token;
 
@@ -70,14 +72,17 @@ export default async function handler(req, res) {
         const stitchData = await stitchResponse.json();
 
         if (!stitchResponse.ok) {
-            console.error('Stitch Error:', stitchData);
-            throw new Error('Stitch API rejected the payment');
+            throw new Error(`Stitch Payment Link Error: ${JSON.stringify(stitchData)}`);
         }
 
         return res.status(200).json({ url: stitchData.url });
 
     } catch (error) {
+        // THIS WILL SEND THE EXACT ERROR TO YOUR PHONE
         console.error('Backend Error:', error.message);
-        return res.status(500).json({ error: 'Internal Server Error' });
+        return res.status(500).json({ 
+            error: 'Internal Server Error', 
+            details: error.message 
+        });
     }
 }
