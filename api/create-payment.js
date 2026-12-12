@@ -1,10 +1,15 @@
 // api/create-payment.js
 export default async function handler(req, res) {
-    // CORS Headers
+    // 1. UNIVERSAL CORS HEADERS (Fixes the mobile browser blocking issue)
+    res.setHeader('Access-Control-Allow-Credentials', true);
     res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT');
+    res.setHeader(
+        'Access-Control-Allow-Headers',
+        'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version'
+    );
 
+    // 2. HANDLE PRE-FLIGHT REQUEST
     if (req.method === 'OPTIONS') {
         return res.status(200).end();
     }
@@ -78,7 +83,6 @@ export default async function handler(req, res) {
         return res.status(200).json({ url: stitchData.url });
 
     } catch (error) {
-        // THIS WILL SEND THE EXACT ERROR TO YOUR PHONE
         console.error('Backend Error:', error.message);
         return res.status(500).json({ 
             error: 'Internal Server Error', 
