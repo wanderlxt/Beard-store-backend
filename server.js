@@ -33,15 +33,20 @@ app.post('/api/create-payment', async (req, res) => {
         
         const authString = Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
         
-        // FIX 1: Correct Token Endpoint URL
-        const tokenResponse = await fetch('https://secure.stitch.money/connect/token', {
-            method: 'POST',
-            headers: {
-                'Authorization': `Basic ${authString}`,
-                'Content-Type': 'application/x-www-form-urlencoded'
-            },
-            body: 'grant_type=client_credentials&scope=client_paymentrequest'
-        });
+        // FIXED: Token Request
+const tokenResponse = await fetch('https://secure.stitch.money/connect/token', {
+    method: 'POST',
+    headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+    },
+    body: new URLSearchParams({
+        grant_type: 'client_credentials',
+        client_id: clientId,
+        client_secret: clientSecret,
+        audience: 'https://api.stitch.money', // <--- THIS IS CRITICAL
+        scope: 'client_paymentrequest'
+    }).toString()
+});
 
         const tokenData = await tokenResponse.json();
         
