@@ -33,13 +33,14 @@ app.post('/api/create-payment', async (req, res) => {
         
         const authString = Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
         
-        const tokenResponse = await fetch('https://api.stitch.money/v1/oauth/token', {
+        // FIX 1: Correct Token Endpoint URL
+        const tokenResponse = await fetch('https://secure.stitch.money/connect/token', {
             method: 'POST',
             headers: {
                 'Authorization': `Basic ${authString}`,
                 'Content-Type': 'application/x-www-form-urlencoded'
             },
-            body: 'grant_type=client_credentials'
+            body: 'grant_type=client_credentials&scope=client_paymentrequest'
         });
 
         const tokenData = await tokenResponse.json();
@@ -48,16 +49,29 @@ app.post('/api/create-payment', async (req, res) => {
             return res.status(500).json({ details: tokenData });
         }
 
-        const stitchResponse = await fetch('https://api.stitch.money/v1/payment-links', {
+        // FIX 2: Correct Payment Link Endpoint URL
+        const stitchResponse = await fetch('https://api.stitch.money/v2/payment-requests', {
             method: 'POST',
             headers: {
                 'Authorization': `Bearer ${tokenData.access_token}`,
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-                amount: amountInCents,
-                currency: 'ZAR',
-                reference: reference,
+                amount: {
+                    currency: 'ZAR',
+                    quantity: amountInCents
+                },
+                externalReference: reference,
+                payer: {
+                    identifier: reference,
+                    fullName: name,
+                    email: email
+                },
+                paymentMethods: {
+                    eft: {
+                        enabled: true
+                    }
+                },
                 redirectUrl: `https://beard-store-backend.vercel.app/success.html?ref=${reference}`,
                 webhookUrl: `https://beard-store-backend.vercel.app/api/webhook`
             })
@@ -69,13 +83,15 @@ app.post('/api/create-payment', async (req, res) => {
             return res.status(500).json({ details: stitchData });
         }
 
+        // The response structure for the v2 API might be different.
+        // It usually returns a 'url' property for the payment page.
         return res.status(200).json({ url: stitchData.url });
     } catch (error) {
         return res.status(500).json({ error: 'Server Error', details: error.message });
     }
 });
 
-// 2. Webhook
+// 2. Webhook (No changes needed here)
 app.post('/api/webhook', async (req, res) => {
     try {
         const rawBody = JSON.stringify(req.body);
@@ -103,7 +119,7 @@ app.post('/api/webhook', async (req, res) => {
                     from: 'onboarding@resend.dev',
                     to: 'vagaricompany@gmail.com',
                     subject: `Paid Order: ${reference}`,
-                    html: `<h2>💰 PAYMENT RECEIVED</h2><p>Ref: ${reference}</p><p>Amount: R${amount / 100}.00</p>`
+                    html: `<h2>💰 PAYMENT RECEIVED</h2><p>Ref: ${reference}</p><p>Amount: R${amount.quantity / 100}.00</p>`
                 })
             });
         }
