@@ -40,8 +40,8 @@ export default async function handler(req, res) {
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
-                    from: 'orders@yourdomain.com', // Must be verified in Resend
-                    to: 'vagaricompany@gmail.com', // <--- PUT YOUR EMAIL HERE
+                    from: 'onboarding@resend.dev', // Required for Resend testing
+                    to: 'vagaricompany@gmail.com', // YOUR EMAIL IS NOW HERE
                     subject: `Paid Order: ${reference}`,
                     html: emailHtml
                 })
