@@ -1,27 +1,22 @@
-// api/create-payment.js
 export default async function handler(req, res) {
-    // 1. UNIVERSAL CORS HEADERS (Fixes the mobile browser blocking issue)
-    res.setHeader('Access-Control-Allow-Credentials', true);
+    // 1. TELL THE BROWSER IT IS SAFE TO TALK TO VERCEL
     res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT');
-    res.setHeader(
-        'Access-Control-Allow-Headers',
-        'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version'
-    );
+    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
-    // 2. HANDLE PRE-FLIGHT REQUEST
+    // 2. ANSWER THE BROWSER'S PRE-FLIGHT CHECK
     if (req.method === 'OPTIONS') {
         return res.status(200).end();
     }
 
+    // 3. HANDLE THE ACTUAL PAYMENT
     if (req.method !== 'POST') {
         return res.status(405).json({ error: 'Method not allowed' });
     }
 
     try {
-        const { item, name, email, phone, address, reference } = req.body;
+        const { item, name, email, reference } = req.body;
 
-        // Secure Pricing
         const productPrices = {
             'Original Beard Oil': 25000, 
             'Grooming Pack (3x)': 65000
@@ -29,17 +24,12 @@ export default async function handler(req, res) {
 
         const amountInCents = productPrices[item];
         if (!amountInCents) {
-            throw new Error(`Invalid product selected: ${item}`);
+            return res.status(400).json({ error: 'Invalid product selected' });
         }
 
-        // Get Stitch Access Token
         const clientId = process.env.STITCH_CLIENT_ID;
         const clientSecret = process.env.STITCH_CLIENT_SECRET;
         
-        if (!clientId || !clientSecret) {
-            throw new Error("Stitch API keys are missing in Vercel Environment Variables");
-        }
-
         const authString = Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
         
         const tokenResponse = await fetch('https://api.stitch.money/v1/oauth/token', {
@@ -52,41 +42,36 @@ export default async function handler(req, res) {
         });
 
         const tokenData = await tokenResponse.json();
+        
         if (!tokenResponse.ok) {
-            throw new Error(`Stitch Token Error: ${JSON.stringify(tokenData)}`);
+            return res.status(500).json({ details: tokenData });
         }
-        const accessToken = tokenData.access_token;
 
-        // Create the Payment Link
         const stitchResponse = await fetch('https://api.stitch.money/v1/payment-links', {
             method: 'POST',
             headers: {
-                'Authorization': `Bearer ${accessToken}`,
+                'Authorization': `Bearer ${tokenData.access_token}`,
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({
                 amount: amountInCents,
                 currency: 'ZAR',
                 reference: reference,
+                // IMPORTANT: Change this if your frontend isn't hosted on Vercel yet
                 redirectUrl: `https://beard-store-backend.vercel.app/success.html?ref=${reference}`,
-                webhookUrl: `https://beard-store-backend.vercel.app/api/webhook`,
-                customer: { name: name, email: email }
+                webhookUrl: `https://beard-store-backend.vercel.app/api/webhook`
             })
         });
 
         const stitchData = await stitchResponse.json();
 
         if (!stitchResponse.ok) {
-            throw new Error(`Stitch Payment Link Error: ${JSON.stringify(stitchData)}`);
+            return res.status(500).json({ details: stitchData });
         }
 
         return res.status(200).json({ url: stitchData.url });
 
     } catch (error) {
-        console.error('Backend Error:', error.message);
-        return res.status(500).json({ 
-            error: 'Internal Server Error', 
-            details: error.message 
-        });
+        return res.status(500).json({ error: 'Server Error', details: error.message });
     }
 }
