@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmed</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { 'neon-blue': '#2F80ED' },
+                    fontFamily: { sans: ['Inter', 'sans-serif'], serif: ['Playfair Display', 'serif'] }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-[#F8F9FA] text-gray-900 font-sans min-h-screen flex items-center justify-center p-4">
+
+    <main class="w-full max-w-[500px] bg-white rounded-3xl shadow-xl border border-gray-100 p-8 text-center">
+        
+        <!-- Success Icon -->
+        <div class="w-20 h-20 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-6">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-10 h-10 text-green-500">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+            </svg>
+        </div>
+
+        <h1 class="font-serif text-3xl italic mb-4">Thank You!</h1>
+        
+        <p class="text-gray-600 text-sm mb-8 leading-relaxed">
+            Your payment was successful and your order has been confirmed. <br><br>
+            Your order will arrive within <strong class="text-gray-900">3–6 business days</strong>. Keep an eye on your inbox for tracking details.
+        </p>
+
+        <!-- Return Button -->
+        <a href="index.html" class="inline-block w-full py-4 bg-gray-900 text-white text-xs uppercase tracking-widest rounded-lg hover:bg-neon-blue transition-colors font-bold">
+            Return to Store
+        </a>
+        
+        <p class="text-[10px] text-gray-400 mt-6 uppercase tracking-widest">
+            Order Reference: <span id="order-ref" class="text-gray-600 font-medium">#VG-0000</span>
+        </p>
+    </main>
+
+    <script>
+        // Read the reference from the URL
+const urlParams = new URLSearchParams(window.location.search);
+const ref = urlParams.get('ref') || 'VG-0000'; // Fallback if missing
+
+document.getElementById('order-ref').textContent = '#' + ref;('order-ref').textContent = '#' + randomRef;
+    </script>
+</body>
+</html>
