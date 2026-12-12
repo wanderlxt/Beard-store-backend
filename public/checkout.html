@@ -142,7 +142,13 @@
         const address = `${document.getElementById('street').value}, ${document.getElementById('suburb').value}, ${document.getElementById('city').value}, ${document.getElementById('postal-code').value}`;
 
         const orderDetails = {
-            item: item, price: price, name: name, email: email, phone: phone, address: address, reference: orderRef
+            item: item,
+            price: price,
+            name: name,
+            email: email,
+            phone: phone,
+            address: address,
+            reference: orderRef
         };
 
         try {
@@ -155,22 +161,24 @@
             });
 
             // Get the raw text first to see if Vercel is returning HTML (like a 404 page)
-            const responseText = await response.text();
+            const rawText = await response.text();
             let data;
 
             try {
-                data = JSON.parse(responseText);
+                data = JSON.parse(rawText);
             } catch (parseError) {
-                // If it fails to parse JSON, show the exact raw text
-                alert(`Server Error (Status ${response.status}):\n\nThe server returned an invalid response. It might be a 404 page.\n\nResponse: ${responseText.substring(0, 100)}...`);
+                // If it fails to parse JSON, show the exact raw text Vercel returned
+                alert(`Vercel returned a non-JSON response (Status: ${response.status}):\n\n${rawText.substring(0, 300)}`);
                 btn.textContent = 'Proceed to Payment';
                 btn.disabled = false;
                 return;
             }
 
             if (data.url) {
+                // Redirect to the REAL Stitch payment page
                 window.location.href = data.url;
             } else {
+                // Show the EXACT error from the backend
                 alert('Error Details:\n\n' + (data.details || data.error || 'Unknown error'));
                 btn.textContent = 'Proceed to Payment';
                 btn.disabled = false;
@@ -182,6 +190,6 @@
             btn.disabled = false;
         }
     });
-</script>
+                                          </script>
 </body>
                               </html>
