@@ -141,7 +141,7 @@
 
         try {
             // Force the exact URL to Vercel
-            const response = await fetch('/api/create-payment', { 
+            const response = await fetch('/api/create-payment', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(orderDetails)
