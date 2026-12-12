@@ -22,8 +22,8 @@ export default async function handler(req, res) {
 
         // 2. Get Stitch Access Token (Stitch requires this for API calls)
         // You will add these to Vercel later
-        const clientId = process.env.STITCH_CLIENT_ID;
-        const clientSecret = process.env.STITCH_CLIENT_SECRET;
+        const clientId = process.env.test-356cc1e3-9890-4e38-8880-3de79a292b1b;
+        const clientSecret = process.env.r6B0s7BKGc7RF61VO+PvB3m1JkJ9n0oH05TgWKmd9G7c+9QS//CLt+kD7Pla1TN9;
 
         const authString = Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
         
