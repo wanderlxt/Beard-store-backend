@@ -30,18 +30,18 @@ app.post('/api/create-payment', async (req, res) => {
 
         // --- STEP 1: GET TOKEN (Express Audience) ---
         const tokenResponse = await fetch('https://secure.stitch.money/connect/token', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded'
-            },
-            body: new URLSearchParams({
-                grant_type: 'client_credentials',
-                client_id: clientId,
-                client_secret: clientSecret,
-                scope: 'client_paymentrequest',
-                audience: 'https://express.stitch.money' // THIS IS THE MISSING PIECE
-            }).toString()
-        });
+    method: 'POST',
+    headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+    },
+    body: new URLSearchParams({
+        grant_type: 'client_credentials',
+        client_id: clientId,
+        client_secret: clientSecret,
+        scope: 'client_paymentrequest',
+        audience: 'https://secure.stitch.money/connect/token' // Correct audience
+    }).toString()
+});
 
         const tokenData = await tokenResponse.json();
         
