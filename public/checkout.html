@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Checkout</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { 'neon-blue': '#2F80ED' },
+                    fontFamily: { sans: ['Inter', 'sans-serif'], serif: ['Playfair Display', 'serif'] }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-[#F8F9FA] text-gray-900 font-sans min-h-screen flex items-center justify-center p-4">
+
+    <main class="w-full max-w-[600px] bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden">
+        
+        <!-- Header -->
+        <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+            <h1 class="font-serif text-2xl italic">Secure Checkout</h1>
+            <a href="index.html" class="text-xs uppercase tracking-widest text-gray-500 hover:text-neon-blue">Back to Store</a>
+        </div>
+
+        <div class="p-6 md:p-8">
+            
+            <!-- Order Summary -->
+            <div class="bg-blue-50/50 border border-blue-100 rounded-xl p-4 mb-6">
+                <p class="text-[10px] uppercase tracking-widest text-neon-blue font-bold mb-1">Order Summary</p>
+                <div class="flex justify-between items-center">
+                    <span id="summary-item" class="text-sm font-medium text-gray-800">Loading...</span>
+                    <span id="summary-price" class="text-sm font-bold text-gray-900">R 0.00</span>
+                </div>
+            </div>
+
+            <!-- Warning Message -->
+            <div class="bg-gray-50 border-l-4 border-neon-blue p-4 mb-8 rounded-r-lg flex items-start space-x-3">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-neon-blue shrink-0">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+                </svg>
+                <div>
+                    <p class="text-xs text-gray-700 font-medium mb-1">Please double-check your details</p>
+                    <p class="text-[11px] text-gray-500 leading-relaxed">Ensure your delivery address and phone number are 100% correct. We cannot change the delivery address once the order is placed.</p>
+                </div>
+            </div>
+
+            <!-- Checkout Form -->
+            <form id="checkout-form" class="space-y-5">
+                
+                <div>
+                    <label class="block text-xs uppercase tracking-widest text-gray-500 mb-2 font-medium">Full Name</label>
+                    <input type="text" id="customer-name" required class="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-neon-blue focus:ring-1 focus:ring-neon-blue transition-colors">
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-xs uppercase tracking-widest text-gray-500 mb-2 font-medium">Email Address</label>
+                        <input type="email" id="customer-email" required class="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-neon-blue focus:ring-1 focus:ring-neon-blue transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase tracking-widest text-gray-500 mb-2 font-medium">Phone Number</label>
+                        <div class="flex w-full bg-gray-50 border border-gray-200 rounded-lg focus-within:border-neon-blue focus-within:ring-1 focus-within:ring-neon-blue transition-colors overflow-hidden">
+                            <span class="flex items-center px-3 bg-gray-100 border-r border-gray-200 text-sm text-gray-600 font-medium select-none">
+                                🇿🇦 +27
+                            </span>
+                            <input type="tel" id="local-phone" required pattern="[0-9]{9}" maxlength="9" placeholder="821234567" class="w-full bg-transparent px-4 py-3 text-sm focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Split Delivery Address Fields -->
+                <div class="pt-2">
+                    <label class="block text-xs uppercase tracking-widest text-gray-500 mb-3 font-medium">Delivery Address</label>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <input type="text" id="street" placeholder="Street Address (e.g. 12 Main Road)" required class="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-neon-blue focus:ring-1 focus:ring-neon-blue transition-colors">
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <input type="text" id="suburb" placeholder="Suburb" required class="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-neon-blue focus:ring-1 focus:ring-neon-blue transition-colors">
+                            </div>
+                            <div>
+                                <input type="text" id="city" placeholder="City" required class="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-neon-blue focus:ring-1 focus:ring-neon-blue transition-colors">
+                            </div>
+                        </div>
+
+                        <div class="w-1/2 pr-2">
+                            <input type="text" id="postal-code" placeholder="Postal Code" pattern="[0-9]{4}" maxlength="4" required class="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-neon-blue focus:ring-1 focus:ring-neon-blue transition-colors">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" id="submit-btn" class="w-full mt-6 py-4 bg-neon-blue text-white text-sm uppercase tracking-widest font-bold rounded-lg hover:bg-blue-600 transition-colors shadow-lg shadow-blue-500/30">
+                    Proceed to Payment
+                </button>
+                
+                <p class="text-center text-[10px] text-gray-400 mt-4 flex items-center justify-center space-x-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-3 h-3">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                    </svg>
+                    <span>Secure payment via Stitch Instant EFT</span>
+                </p>
+            </form>
+        </div>
+    </main>
+
+    <script>
+    // 1. Read product from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const item = urlParams.get('item') || 'Original Beard Oil';
+    const price = urlParams.get('price') || '250.00';
+
+    // Display on page
+    document.getElementById('summary-item').textContent = item;
+    document.getElementById('summary-price').textContent = 'R ' + price;
+
+    // 2. Handle Form Submit
+    document.getElementById('checkout-form').addEventListener('submit', async function(e) {
+        e.preventDefault(); 
+        
+        const btn = document.getElementById('submit-btn');
+        btn.textContent = 'Connecting to Stitch...';
+        btn.disabled = true;
+
+        const orderRef = 'VG-' + Math.floor(10000 + Math.random() * 90000);
+        
+        const name = document.getElementById('customer-name').value;
+        const email = document.getElementById('customer-email').value;
+        const localPhone = document.getElementById('local-phone').value;
+        const phone = '+27 ' + localPhone;
+        const address = `${document.getElementById('street').value}, ${document.getElementById('suburb').value}, ${document.getElementById('city').value}, ${document.getElementById('postal-code').value}`;
+
+        const orderDetails = {
+            item: item, price: price, name: name, email: email, phone: phone, address: address, reference: orderRef
+        };
+
+        try {
+            const response = await fetch('/api/create-payment', { 
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(orderDetails)
+            });
+
+            // Get the raw text first to see if Vercel is returning HTML (like a 404 page)
+            const responseText = await response.text();
+            let data;
+
+            try {
+                data = JSON.parse(responseText);
+            } catch (parseError) {
+                // If it fails to parse JSON, show the exact raw text
+                alert(`Server Error (Status ${response.status}):\n\nThe server returned an invalid response. It might be a 404 page.\n\nResponse: ${responseText.substring(0, 100)}...`);
+                btn.textContent = 'Proceed to Payment';
+                btn.disabled = false;
+                return;
+            }
+
+            if (data.url) {
+                window.location.href = data.url;
+            } else {
+                alert('Error Details:\n\n' + (data.details || data.error || 'Unknown error'));
+                btn.textContent = 'Proceed to Payment';
+                btn.disabled = false;
+            }
+        } catch (error) {
+            console.error('Fetch error:', error);
+            alert('Network Error: Failed to connect to the server. Check your internet connection.');
+            btn.textContent = 'Proceed to Payment';
+            btn.disabled = false;
+        }
+    });
+</script>
+</body>
+                              </html>
