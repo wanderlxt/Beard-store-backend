@@ -41,7 +41,7 @@ export default async function handler(req, res) {
                 },
                 body: JSON.stringify({
                     from: 'orders@yourdomain.com', // Must be verified in Resend
-                    to: 'YOUR-EMAIL-HERE@gmail.com', // <--- PUT YOUR EMAIL HERE
+                    to: 'vagaricompany@gmail.com', // <--- PUT YOUR EMAIL HERE
                     subject: `Paid Order: ${reference}`,
                     html: emailHtml
                 })
