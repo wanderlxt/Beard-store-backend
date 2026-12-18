@@ -1,12 +1,16 @@
 module.exports = async function handler(req, res) {
-  res.setHeader('Content-Type', 'application/json');
+  function respond(status, obj) {
+    res.statusCode = status;
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify(obj));
+  }
 
   if (req.method !== 'POST') {
-    return res.status(200).json({ received: true });
+    return respond(200, { received: true });
   }
 
   try {
-    const payload = req.body || {};
+    const payload = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
     const data = payload.data || payload;
     const payment = data.payment || data;
 
@@ -18,25 +22,20 @@ module.exports = async function handler(req, res) {
       await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
+          'Authorization': 'Bearer ' + process.env.RESEND_API_KEY,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
           from: 'onboarding@resend.dev',
           to: 'vagaricompany@gmail.com',
-          subject: `Paid Order: ${reference}`,
-          html: `
-            <h2>Payment Received</h2>
-            <p><strong>Reference:</strong> ${reference}</p>
-            <p><strong>Amount:</strong> R${(amount / 100).toFixed(2)}</p>
-            <p><strong>Customer:</strong> ${payerName}</p>
-          `
+          subject: 'Paid Order: ' + reference,
+          html: '<h2>Payment Received</h2><p><strong>Reference:</strong> ' + reference + '</p><p><strong>Amount:</strong> R' + (amount / 100).toFixed(2) + '</p><p><strong>Customer:</strong> ' + payerName + '</p>'
         })
       });
     }
 
-    return res.status(200).json({ received: true });
+    return respond(200, { received: true });
   } catch (error) {
-    return res.status(200).json({ received: true, error: error.message });
+    return respond(200, { received: true, error: error && error.message ? error.message : String(error) });
   }
 };
