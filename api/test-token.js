@@ -1,26 +1,21 @@
 module.exports = async function handler(req, res) {
   function respond(status, obj) {
-    try {
-      res.statusCode = status;
-      res.setHeader('Content-Type', 'application/json');
-      res.setHeader('Access-Control-Allow-Origin', '*');
-      res.end(JSON.stringify(obj));
-    } catch (e) {
-      // ignore
-    }
+    res.statusCode = status;
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.end(JSON.stringify(obj));
   }
 
   try {
-    const clientId = process.env.test-356cc1e3-9890-4e38-8880-3de79a292b1b;
-    const clientSecret = process.env.Tei4SgZ7O/4jWUL7cCruCfsBaxa1Hh1b+zqrEx41eF5qvgfv5Xm46EYEYY0HEJg0;
+    const clientId = process.env.STITCH_CLIENT_ID;
+    const clientSecret = process.env.STITCH_CLIENT_SECRET;
 
     if (!clientId || !clientSecret) {
       return respond(200, {
         success: false,
         error: 'Missing environment variables',
         hasClientId: !!clientId,
-        hasClientSecret: !!clientSecret,
-        stitchEnvKeysFound: Object.keys(process.env).filter(k => k.includes('STITCH'))
+        hasClientSecret: !!clientSecret
       });
     }
 
@@ -28,8 +23,8 @@ module.exports = async function handler(req, res) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        clientId,
-        clientSecret,
+        clientId: clientId,
+        clientSecret: clientSecret,
         scope: 'client_paymentrequest'
       })
     });
