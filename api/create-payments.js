@@ -4,46 +4,46 @@ const PRODUCT_PRICES = {
 };
 
 module.exports = async function handler(req, res) {
-  res.setHeader('Content-Type', 'application/json');
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  function respond(status, obj) {
+    res.statusCode = status;
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.end(JSON.stringify(obj));
+  }
 
   if (req.method === 'OPTIONS') {
-    return res.status(200).end();
+    res.statusCode = 200;
+    return res.end();
   }
 
   if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
+    return respond(405, { error: 'Method not allowed' });
   }
 
   try {
-    const { item, name, email, phone, reference } = req.body || {};
+    const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+    const { item, name, email, phone, reference } = body;
 
     const amount = PRODUCT_PRICES[item];
     if (!amount) {
-      return res.status(400).json({
-        error: 'Invalid product selected',
-        received: item
-      });
+      return respond(400, { error: 'Invalid product selected', received: item });
     }
 
     const clientId = process.env.STITCH_CLIENT_ID;
     const clientSecret = process.env.STITCH_CLIENT_SECRET;
 
     if (!clientId || !clientSecret) {
-      return res.status(500).json({
-        error: 'Missing Stitch credentials in Vercel environment variables'
-      });
+      return respond(500, { error: 'Missing Stitch environment variables' });
     }
 
-    // 1. Get Stitch Express token
     const tokenResp = await fetch('https://express.stitch.money/api/v1/token', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        clientId,
-        clientSecret,
+        clientId: clientId,
+        clientSecret: clientSecret,
         scope: 'client_paymentrequest'
       })
     });
@@ -51,15 +51,11 @@ module.exports = async function handler(req, res) {
     const tokenData = await tokenResp.json();
 
     if (!tokenResp.ok || !tokenData.success || !tokenData.data || !tokenData.data.accessToken) {
-      return res.status(500).json({
-        step: 'token',
-        details: tokenData
-      });
+      return respond(500, { step: 'token', details: tokenData });
     }
 
     const accessToken = tokenData.data.accessToken;
 
-    // 2. Prepare valid Stitch Express fields
     let payerName = String(name || 'Guest Customer').trim();
     if (payerName.length < 3) payerName += ' Customer';
     payerName = payerName.slice(0, 40);
@@ -74,20 +70,19 @@ module.exports = async function handler(req, res) {
       : undefined;
 
     const payload = {
-      amount,
-      merchantReference,
-      payerName
+      amount: amount,
+      merchantReference: merchantReference,
+      payerName: payerName
     };
 
     if (email) payload.payerEmailAddress = email;
     if (cleanPhone) payload.payerPhoneNumber = cleanPhone;
 
-    // 3. Create payment link
     const linkResp = await fetch('https://express.stitch.money/api/v1/payment-links', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${accessToken}`
+        'Authorization': 'Bearer ' + accessToken
       },
       body: JSON.stringify(payload)
     });
@@ -95,10 +90,7 @@ module.exports = async function handler(req, res) {
     const linkData = await linkResp.json();
 
     if (!linkResp.ok || !linkData.success) {
-      return res.status(500).json({
-        step: 'create_payment_link',
-        details: linkData
-      });
+      return respond(500, { step: 'create_payment_link', details: linkData });
     }
 
     const link =
@@ -107,18 +99,15 @@ module.exports = async function handler(req, res) {
       linkData.link;
 
     if (!link) {
-      return res.status(500).json({
-        error: 'No payment link returned',
-        details: linkData
-      });
+      return respond(500, { error: 'No payment link returned', details: linkData });
     }
 
-    return res.status(200).json({ url: link });
+    return respond(200, { url: link });
 
   } catch (error) {
-    return res.status(500).json({
+    return respond(500, {
       error: 'Server error',
-      details: error.message
+      details: error && error.message ? error.message : String(error)
     });
   }
 };
