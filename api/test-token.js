@@ -3,8 +3,8 @@ module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
 
   try {
-    const clientId = process.env.STITCH_CLIENT_ID;
-    const clientSecret = process.env.STITCH_CLIENT_SECRET;
+    const clientId = process.env.test-356cc1e3-9890-4e38-8880-3de79a292b1b;
+    const clientSecret = process.env.Tei4SgZ7O/4jWUL7cCruCfsBaxa1Hh1b+zqrEx41eF5qvgfv5Xm46EYEYY0HEJg0;
 
     if (!clientId || !clientSecret) {
       return res.status(500).json({
