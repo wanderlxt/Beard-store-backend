@@ -1,15 +1,26 @@
 module.exports = async function handler(req, res) {
-  res.setHeader('Content-Type', 'application/json');
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  function respond(status, obj) {
+    try {
+      res.statusCode = status;
+      res.setHeader('Content-Type', 'application/json');
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.end(JSON.stringify(obj));
+    } catch (e) {
+      // ignore
+    }
+  }
 
   try {
     const clientId = process.env.test-356cc1e3-9890-4e38-8880-3de79a292b1b;
     const clientSecret = process.env.Tei4SgZ7O/4jWUL7cCruCfsBaxa1Hh1b+zqrEx41eF5qvgfv5Xm46EYEYY0HEJg0;
 
     if (!clientId || !clientSecret) {
-      return res.status(500).json({
+      return respond(200, {
         success: false,
-        error: 'Missing STITCH_CLIENT_ID or STITCH_CLIENT_SECRET'
+        error: 'Missing environment variables',
+        hasClientId: !!clientId,
+        hasClientSecret: !!clientSecret,
+        stitchEnvKeysFound: Object.keys(process.env).filter(k => k.includes('STITCH'))
       });
     }
 
@@ -23,25 +34,26 @@ module.exports = async function handler(req, res) {
       })
     });
 
-    const data = await response.json();
-
-    if (!response.ok || !data.success || !data.data || !data.data.accessToken) {
-      return res.status(500).json({
-        success: false,
-        stitchStatus: response.status,
-        details: data
-      });
+    const text = await response.text();
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = text;
     }
 
-    return res.status(200).json({
-      success: true,
-      tokenPreview: data.data.accessToken.substring(0, 25) + '...'
+    return respond(200, {
+      success: response.ok && data && data.success === true,
+      httpStatus: response.status,
+      stitchResponse: data,
+      hasClientId: true,
+      hasClientSecret: true
     });
 
   } catch (error) {
-    return res.status(500).json({
+    return respond(200, {
       success: false,
-      error: error.message
+      caughtError: error && error.message ? error.message : String(error)
     });
   }
 };
