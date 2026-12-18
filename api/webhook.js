@@ -1,0 +1,42 @@
+module.exports = async function handler(req, res) {
+  res.setHeader('Content-Type', 'application/json');
+
+  if (req.method !== 'POST') {
+    return res.status(200).json({ received: true });
+  }
+
+  try {
+    const payload = req.body || {};
+    const data = payload.data || payload;
+    const payment = data.payment || data;
+
+    const reference = payment.merchantReference || payment.reference || 'Unknown';
+    const amount = payment.amount || 0;
+    const payerName = payment.payerName || 'Customer';
+
+    if (process.env.RESEND_API_KEY) {
+      await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          from: 'onboarding@resend.dev',
+          to: 'vagaricompany@gmail.com',
+          subject: `Paid Order: ${reference}`,
+          html: `
+            <h2>Payment Received</h2>
+            <p><strong>Reference:</strong> ${reference}</p>
+            <p><strong>Amount:</strong> R${(amount / 100).toFixed(2)}</p>
+            <p><strong>Customer:</strong> ${payerName}</p>
+          `
+        })
+      });
+    }
+
+    return res.status(200).json({ received: true });
+  } catch (error) {
+    return res.status(200).json({ received: true, error: error.message });
+  }
+};
