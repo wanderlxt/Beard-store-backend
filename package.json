@@ -1,8 +1,10 @@
 {
   "name": "beard-store-backend",
   "version": "1.0.0",
-  "description": "Beard Store Backend",
   "main": "server.js",
+  "engines": {
+    "node": "18.x"
+  },
   "dependencies": {
     "express": "^4.18.2",
     "cors": "^2.8.5"
