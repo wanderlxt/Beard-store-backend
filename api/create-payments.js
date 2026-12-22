@@ -1,6 +1,11 @@
 const PRODUCT_PRICES = {
-  'Original Beard Oil': 25000,
-  'Grooming Pack (3x)': 65000
+  'Oud Beard Oil': 25000,
+  'Sandalwood Beard Oil': 25000,
+  'Oud Beard Wash': 18000,
+  'Sandalwood Beard Wash': 18000,
+  'Oud Beard Balm': 20000,
+  'Sandalwood Beard Balm': 20000,
+  'Lather Brush': 12000
 };
 
 module.exports = async function handler(req, res) {
